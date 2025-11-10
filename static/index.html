@@ -32,148 +32,162 @@
 
         <!-- ゲーム画面 -->
         <div id="game-screen" class="screen">
-            <!-- プレイヤー情報 -->
-            <div class="player-info">
-                <div class="player-name-header">
-                    <h2 id="player-name-display">新人棋士</h2>
-                    <span id="strategy-badge" class="strategy-badge">振り飛車党</span>
-                </div>
-                <div class="turn-info">
-                    <span>ターン: <strong id="current-turn">0</strong> / <strong id="max-turns">30</strong></span>
-                    <span class="overall-rating">総合評価: <span id="overall-rating" class="rank-badge">G</span></span>
-                </div>
-                <div class="stamina-bar">
-                    <div class="stamina-label">
-                        <span>スタミナ</span>
-                        <span id="stamina-value">100/100</span>
+            <div class="game-layout">
+                <!-- 左カラム：プレイヤー情報と能力値 -->
+                <div class="left-column">
+                    <!-- プレイヤー情報 -->
+                    <div class="player-info">
+                        <div class="player-name-header">
+                            <h2 id="player-name-display">新人棋士</h2>
+                            <span id="strategy-badge" class="strategy-badge">振り飛車党</span>
+                        </div>
+                        <div class="turn-info">
+                            <span>ターン: <strong id="current-turn">0</strong> / <strong id="max-turns">30</strong></span>
+                            <span class="overall-rating">総合評価: <span id="overall-rating" class="rank-badge">G</span></span>
+                        </div>
+                        <div class="stamina-bar">
+                            <div class="stamina-label">
+                                <span>スタミナ</span>
+                                <span id="stamina-value">100/100</span>
+                            </div>
+                            <div class="stamina-progress">
+                                <div id="stamina-fill" class="stamina-fill" style="width: 100%"></div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="stamina-progress">
-                        <div id="stamina-fill" class="stamina-fill" style="width: 100%"></div>
+
+                    <!-- 能力値表示 -->
+                    <div class="stats-panel">
+                        <h3>能力値</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-header">
+                                    <span class="stat-name">序盤力</span>
+                                    <span id="joseki-rank" class="rank-badge">G</span>
+                                </div>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar">
+                                        <div id="joseki-fill" class="stat-fill" style="width: 5%"></div>
+                                    </div>
+                                    <span id="joseki-value" class="stat-value">5</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-item">
+                                <div class="stat-header">
+                                    <span class="stat-name">中盤力</span>
+                                    <span id="chuban-rank" class="rank-badge">G</span>
+                                </div>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar">
+                                        <div id="chuban-fill" class="stat-fill" style="width: 5%"></div>
+                                    </div>
+                                    <span id="chuban-value" class="stat-value">5</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-item">
+                                <div class="stat-header">
+                                    <span class="stat-name">終盤力</span>
+                                    <span id="shuban-rank" class="rank-badge">G</span>
+                                </div>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar">
+                                        <div id="shuban-fill" class="stat-fill" style="width: 5%"></div>
+                                    </div>
+                                    <span id="shuban-value" class="stat-value">5</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-item">
+                                <div class="stat-header">
+                                    <span class="stat-name">勝負強さ</span>
+                                    <span id="clutch-rank" class="rank-badge">G</span>
+                                </div>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar">
+                                        <div id="clutch-fill" class="stat-fill" style="width: 5%"></div>
+                                    </div>
+                                    <span id="clutch-value" class="stat-value">5</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-item">
+                                <div class="stat-header">
+                                    <span class="stat-name">詰め</span>
+                                    <span id="tsume-rank" class="rank-badge">G</span>
+                                </div>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar">
+                                        <div id="tsume-fill" class="stat-fill" style="width: 5%"></div>
+                                    </div>
+                                    <span id="tsume-value" class="stat-value">5</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
+                </div>
+
+                <!-- 右カラム：アクションメニューとメッセージ -->
+                <div class="right-column">
+                    <!-- アクションボタン -->
+                    <div class="actions-panel">
+                        <h3>育成メニュー</h3>
+                        <div class="actions-grid">
+                            <button class="btn action-btn" onclick="performAction('kifu')">
+                                <div class="action-title">📖 棋譜並べ</div>
+                                <div class="action-desc">中盤力を大きく、序盤力・終盤力を鍛える</div>
+                                <div class="action-cost">スタミナ: -15</div>
+                            </button>
+
+                            <button class="btn action-btn" onclick="performAction('tsume_shogi')">
+                                <div class="action-title">🧩 詰将棋</div>
+                                <div class="action-desc">詰め・終盤力を鍛える</div>
+                                <div class="action-cost">スタミナ: -20</div>
+                            </button>
+
+                            <button class="btn action-btn" onclick="performAction('hisshi')">
+                                <div class="action-title">🎯 必死問題</div>
+                                <div class="action-desc">終盤力を大きく、詰めを少し鍛える</div>
+                                <div class="action-cost">スタミナ: -20</div>
+                            </button>
+
+                            <button class="btn action-btn" onclick="performAction('software_study')">
+                                <div class="action-title">💻 ソフト研究</div>
+                                <div class="action-desc">序盤力を大きく、中盤力を鍛える</div>
+                                <div class="action-cost">スタミナ: -25</div>
+                            </button>
+
+                            <button class="btn action-btn" onclick="performAction('study_group')">
+                                <div class="action-title">👥 研究会</div>
+                                <div class="action-desc">序盤力・中盤力・終盤力をバランス良く鍛える</div>
+                                <div class="action-cost">スタミナ: -20</div>
+                            </button>
+
+                            <button class="btn action-btn" onclick="performAction('tournament')">
+                                <div class="action-title">🏆 大会</div>
+                                <div class="action-desc">勝負強さと全能力を鍛える</div>
+                                <div class="action-cost">スタミナ: -30</div>
+                            </button>
+
+                            <button class="btn action-btn btn-meditation" onclick="performAction('meditation')">
+                                <div class="action-title">🧘 瞑想</div>
+                                <div class="action-desc">勝負強さを鍛え、スタミナを少し回復</div>
+                                <div class="action-cost">スタミナ: +20</div>
+                            </button>
+
+                            <button class="btn action-btn btn-rest" onclick="performAction('rest')">
+                                <div class="action-title">😴 休憩</div>
+                                <div class="action-desc">スタミナを大きく回復する</div>
+                                <div class="action-cost">スタミナ: +40</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- メッセージエリア -->
+                    <div id="message-area" class="message-area"></div>
                 </div>
             </div>
-
-            <!-- 能力値表示 -->
-            <div class="stats-panel">
-                <h3>能力値</h3>
-                <div class="stats-grid">
-                    <div class="stat-item">
-                        <div class="stat-header">
-                            <span class="stat-name">序盤力</span>
-                            <span id="joseki-rank" class="rank-badge">G</span>
-                        </div>
-                        <div class="stat-bar-container">
-                            <div class="stat-bar">
-                                <div id="joseki-fill" class="stat-fill" style="width: 5%"></div>
-                            </div>
-                            <span id="joseki-value" class="stat-value">5</span>
-                        </div>
-                    </div>
-
-                    <div class="stat-item">
-                        <div class="stat-header">
-                            <span class="stat-name">中盤力</span>
-                            <span id="chuban-rank" class="rank-badge">G</span>
-                        </div>
-                        <div class="stat-bar-container">
-                            <div class="stat-bar">
-                                <div id="chuban-fill" class="stat-fill" style="width: 5%"></div>
-                            </div>
-                            <span id="chuban-value" class="stat-value">5</span>
-                        </div>
-                    </div>
-
-                    <div class="stat-item">
-                        <div class="stat-header">
-                            <span class="stat-name">終盤力</span>
-                            <span id="shuban-rank" class="rank-badge">G</span>
-                        </div>
-                        <div class="stat-bar-container">
-                            <div class="stat-bar">
-                                <div id="shuban-fill" class="stat-fill" style="width: 5%"></div>
-                            </div>
-                            <span id="shuban-value" class="stat-value">5</span>
-                        </div>
-                    </div>
-
-                    <div class="stat-item">
-                        <div class="stat-header">
-                            <span class="stat-name">勝負強さ</span>
-                            <span id="clutch-rank" class="rank-badge">G</span>
-                        </div>
-                        <div class="stat-bar-container">
-                            <div class="stat-bar">
-                                <div id="clutch-fill" class="stat-fill" style="width: 5%"></div>
-                            </div>
-                            <span id="clutch-value" class="stat-value">5</span>
-                        </div>
-                    </div>
-
-                    <div class="stat-item">
-                        <div class="stat-header">
-                            <span class="stat-name">詰め</span>
-                            <span id="tsume-rank" class="rank-badge">G</span>
-                        </div>
-                        <div class="stat-bar-container">
-                            <div class="stat-bar">
-                                <div id="tsume-fill" class="stat-fill" style="width: 5%"></div>
-                            </div>
-                            <span id="tsume-value" class="stat-value">5</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- アクションボタン -->
-            <div class="actions-panel">
-                <h3>育成メニュー</h3>
-                <div class="actions-grid">
-                    <button class="btn action-btn" onclick="performAction('kifu')">
-                        <div class="action-title">📖 棋譜並べ</div>
-                        <div class="action-desc">中盤力を大きく、序盤力・終盤力を鍛える</div>
-                        <div class="action-cost">スタミナ: -15</div>
-                    </button>
-
-                    <button class="btn action-btn" onclick="performAction('tsume_shogi')">
-                        <div class="action-title">🧩 詰将棋</div>
-                        <div class="action-desc">詰め・終盤力を鍛える</div>
-                        <div class="action-cost">スタミナ: -20</div>
-                    </button>
-
-                    <button class="btn action-btn" onclick="performAction('software_study')">
-                        <div class="action-title">💻 ソフト研究</div>
-                        <div class="action-desc">序盤力を大きく、中盤力を鍛える</div>
-                        <div class="action-cost">スタミナ: -25</div>
-                    </button>
-
-                    <button class="btn action-btn" onclick="performAction('study_group')">
-                        <div class="action-title">👥 研究会</div>
-                        <div class="action-desc">序盤力・中盤力・終盤力をバランス良く鍛える</div>
-                        <div class="action-cost">スタミナ: -20</div>
-                    </button>
-
-                    <button class="btn action-btn" onclick="performAction('tournament')">
-                        <div class="action-title">🏆 大会</div>
-                        <div class="action-desc">勝負強さと全能力を鍛える</div>
-                        <div class="action-cost">スタミナ: -30</div>
-                    </button>
-
-                    <button class="btn action-btn btn-meditation" onclick="performAction('meditation')">
-                        <div class="action-title">🧘 瞑想</div>
-                        <div class="action-desc">勝負強さを鍛え、スタミナを少し回復</div>
-                        <div class="action-cost">スタミナ: +20</div>
-                    </button>
-
-                    <button class="btn action-btn btn-rest" onclick="performAction('rest')">
-                        <div class="action-title">😴 休憩</div>
-                        <div class="action-desc">スタミナを大きく回復する</div>
-                        <div class="action-cost">スタミナ: +40</div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- メッセージエリア -->
-            <div id="message-area" class="message-area"></div>
         </div>
 
         <!-- 結果画面 -->

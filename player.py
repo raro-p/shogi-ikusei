@@ -107,6 +107,14 @@ class ShogiPlayer:
                     'shuban_power': (3, 5)
                 }
             },
+            'hisshi': {
+                'name': '必死問題',
+                'stamina_cost': 20,
+                'effects': {
+                    'shuban_power': (7, 10),
+                    'tsume': (2, 4)
+                }
+            },
             'software_study': {
                 'name': 'ソフト研究',
                 'stamina_cost': 25,
