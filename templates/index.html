@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>将棋プレイヤー育成ゲーム</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚔️ 将棋プレイヤー育成ゲーム ⚔️</h1>
+        </header>
+
+        <!-- ゲーム開始画面 -->
+        <div id="start-screen" class="screen active">
+            <div class="start-box">
+                <h2>新人棋士の育成を始めよう！</h2>
+                <p>パワプロ・ウマ娘風の育成システムで、最強の将棋プレイヤーを目指せ！</p>
+                <input type="text" id="player-name" placeholder="棋士名を入力" value="新人棋士">
+                <button id="start-btn" class="btn btn-primary">育成開始</button>
+            </div>
+        </div>
+
+        <!-- ゲーム画面 -->
+        <div id="game-screen" class="screen">
+            <div class="game-layout">
+                <!-- 左側：プレイヤー情報 -->
+                <div class="player-info">
+                    <div class="player-header">
+                        <h2 id="player-name-display">新人棋士</h2>
+                        <div class="turns-remaining">
+                            残り<span id="turns">20</span>ターン
+                        </div>
+                    </div>
+
+                    <!-- スタミナバー -->
+                    <div class="stamina-container">
+                        <div class="stat-label">体力</div>
+                        <div class="stamina-bar">
+                            <div id="stamina-fill" class="stamina-fill"></div>
+                            <span id="stamina-text" class="stamina-text">100/100</span>
+                        </div>
+                    </div>
+
+                    <!-- 能力値 -->
+                    <div class="stats-container">
+                        <h3>能力値</h3>
+                        <div class="stat-item">
+                            <span class="stat-name">序盤力</span>
+                            <div class="stat-bar">
+                                <div id="stat-序盤力" class="stat-fill" style="width: 1%"></div>
+                            </div>
+                            <span id="rank-序盤力" class="rank">G</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-name">中盤力</span>
+                            <div class="stat-bar">
+                                <div id="stat-中盤力" class="stat-fill" style="width: 1%"></div>
+                            </div>
+                            <span id="rank-中盤力" class="rank">G</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-name">終盤力</span>
+                            <div class="stat-bar">
+                                <div id="stat-終盤力" class="stat-fill" style="width: 1%"></div>
+                            </div>
+                            <span id="rank-終盤力" class="rank">G</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-name">勝負強さ</span>
+                            <div class="stat-bar">
+                                <div id="stat-勝負強さ" class="stat-fill" style="width: 1%"></div>
+                            </div>
+                            <span id="rank-勝負強さ" class="rank">G</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-name">詰め</span>
+                            <div class="stat-bar">
+                                <div id="stat-詰め" class="stat-fill" style="width: 1%"></div>
+                            </div>
+                            <span id="rank-詰め" class="rank">G</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：行動選択 -->
+                <div class="actions-panel">
+                    <h3>育成行動を選択</h3>
+                    <div id="actions-container" class="actions-grid">
+                        <!-- JavaScriptで動的に生成 -->
+                    </div>
+
+                    <!-- イベントログ -->
+                    <div class="events-log">
+                        <h3>イベントログ</h3>
+                        <div id="events-list" class="events-list">
+                            <p class="event-item">育成を開始しました！</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 結果画面 -->
+        <div id="result-screen" class="screen">
+            <div class="result-box">
+                <h2>育成完了！</h2>
+                <div id="final-stats" class="final-stats">
+                    <!-- JavaScriptで動的に生成 -->
+                </div>
+                <button id="restart-btn" class="btn btn-primary">もう一度育成する</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='game.js') }}"></script>
+</body>
+</html>
+

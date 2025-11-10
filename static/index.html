@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>将棋プレイヤー育成ゲーム</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚔️ 将棋プレイヤー育成ゲーム ⚔️</h1>
+        </header>
+
+        <!-- スタート画面 -->
+        <div id="start-screen" class="screen active">
+            <div class="start-content">
+                <h2>新しい棋士を育成しよう！</h2>
+                <div class="input-group">
+                    <label for="player-name">棋士の名前:</label>
+                    <input type="text" id="player-name" placeholder="新人棋士" maxlength="20">
+                </div>
+                <button class="btn btn-primary" onclick="startGame()">育成開始</button>
+            </div>
+            
+            <!-- 棋士履歴 -->
+            <div class="history-section">
+                <h2>🏆 育成した棋士の履歴</h2>
+                <div id="player-history" class="history-container"></div>
+            </div>
+        </div>
+
+        <!-- ゲーム画面 -->
+        <div id="game-screen" class="screen">
+            <!-- プレイヤー情報 -->
+            <div class="player-info">
+                <div class="player-name-header">
+                    <h2 id="player-name-display">新人棋士</h2>
+                    <span id="strategy-badge" class="strategy-badge">振り飛車党</span>
+                </div>
+                <div class="turn-info">
+                    <span>ターン: <strong id="current-turn">0</strong> / <strong id="max-turns">30</strong></span>
+                    <span class="overall-rating">総合評価: <span id="overall-rating" class="rank-badge">G</span></span>
+                </div>
+                <div class="stamina-bar">
+                    <div class="stamina-label">
+                        <span>スタミナ</span>
+                        <span id="stamina-value">100/100</span>
+                    </div>
+                    <div class="stamina-progress">
+                        <div id="stamina-fill" class="stamina-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 能力値表示 -->
+            <div class="stats-panel">
+                <h3>能力値</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-header">
+                            <span class="stat-name">序盤力</span>
+                            <span id="joseki-rank" class="rank-badge">G</span>
+                        </div>
+                        <div class="stat-bar-container">
+                            <div class="stat-bar">
+                                <div id="joseki-fill" class="stat-fill" style="width: 5%"></div>
+                            </div>
+                            <span id="joseki-value" class="stat-value">5</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-header">
+                            <span class="stat-name">中盤力</span>
+                            <span id="chuban-rank" class="rank-badge">G</span>
+                        </div>
+                        <div class="stat-bar-container">
+                            <div class="stat-bar">
+                                <div id="chuban-fill" class="stat-fill" style="width: 5%"></div>
+                            </div>
+                            <span id="chuban-value" class="stat-value">5</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-header">
+                            <span class="stat-name">終盤力</span>
+                            <span id="shuban-rank" class="rank-badge">G</span>
+                        </div>
+                        <div class="stat-bar-container">
+                            <div class="stat-bar">
+                                <div id="shuban-fill" class="stat-fill" style="width: 5%"></div>
+                            </div>
+                            <span id="shuban-value" class="stat-value">5</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-header">
+                            <span class="stat-name">勝負強さ</span>
+                            <span id="clutch-rank" class="rank-badge">G</span>
+                        </div>
+                        <div class="stat-bar-container">
+                            <div class="stat-bar">
+                                <div id="clutch-fill" class="stat-fill" style="width: 5%"></div>
+                            </div>
+                            <span id="clutch-value" class="stat-value">5</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-header">
+                            <span class="stat-name">詰め</span>
+                            <span id="tsume-rank" class="rank-badge">G</span>
+                        </div>
+                        <div class="stat-bar-container">
+                            <div class="stat-bar">
+                                <div id="tsume-fill" class="stat-fill" style="width: 5%"></div>
+                            </div>
+                            <span id="tsume-value" class="stat-value">5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- アクションボタン -->
+            <div class="actions-panel">
+                <h3>育成メニュー</h3>
+                <div class="actions-grid">
+                    <button class="btn action-btn" onclick="performAction('kifu')">
+                        <div class="action-title">📖 棋譜並べ</div>
+                        <div class="action-desc">中盤力を大きく、序盤力・終盤力を鍛える</div>
+                        <div class="action-cost">スタミナ: -15</div>
+                    </button>
+
+                    <button class="btn action-btn" onclick="performAction('tsume_shogi')">
+                        <div class="action-title">🧩 詰将棋</div>
+                        <div class="action-desc">詰め・終盤力を鍛える</div>
+                        <div class="action-cost">スタミナ: -20</div>
+                    </button>
+
+                    <button class="btn action-btn" onclick="performAction('software_study')">
+                        <div class="action-title">💻 ソフト研究</div>
+                        <div class="action-desc">序盤力を大きく、中盤力を鍛える</div>
+                        <div class="action-cost">スタミナ: -25</div>
+                    </button>
+
+                    <button class="btn action-btn" onclick="performAction('study_group')">
+                        <div class="action-title">👥 研究会</div>
+                        <div class="action-desc">序盤力・中盤力・終盤力をバランス良く鍛える</div>
+                        <div class="action-cost">スタミナ: -20</div>
+                    </button>
+
+                    <button class="btn action-btn" onclick="performAction('tournament')">
+                        <div class="action-title">🏆 大会</div>
+                        <div class="action-desc">勝負強さと全能力を鍛える</div>
+                        <div class="action-cost">スタミナ: -30</div>
+                    </button>
+
+                    <button class="btn action-btn btn-meditation" onclick="performAction('meditation')">
+                        <div class="action-title">🧘 瞑想</div>
+                        <div class="action-desc">勝負強さを鍛え、スタミナを少し回復</div>
+                        <div class="action-cost">スタミナ: +20</div>
+                    </button>
+
+                    <button class="btn action-btn btn-rest" onclick="performAction('rest')">
+                        <div class="action-title">😴 休憩</div>
+                        <div class="action-desc">スタミナを大きく回復する</div>
+                        <div class="action-cost">スタミナ: +40</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- メッセージエリア -->
+            <div id="message-area" class="message-area"></div>
+        </div>
+
+        <!-- 結果画面 -->
+        <div id="result-screen" class="screen">
+            <div class="result-content">
+                <h2>🎊 育成完了！ 🎊</h2>
+                <div class="final-name-header">
+                    <h3 id="final-player-name">新人棋士</h3>
+                    <span id="final-strategy-badge" class="strategy-badge">振り飛車党</span>
+                </div>
+                <div class="final-rating">
+                    <span>総合評価</span>
+                    <span id="final-rating" class="rank-badge-large">G</span>
+                </div>
+                <div id="final-stats" class="final-stats-grid"></div>
+                <button class="btn btn-primary" onclick="location.reload()">もう一度育成する</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
+

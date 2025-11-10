@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>動作テスト</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .test-area {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .log {
+            background: #222;
+            color: #0f0;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .log div {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-area">
+        <h1>🔧 API動作テスト</h1>
+        
+        <h2>ステップ1: ゲーム開始</h2>
+        <input type="text" id="test-name" placeholder="プレイヤー名" value="テスト棋士">
+        <button onclick="testStartGame()">ゲーム開始</button>
+        
+        <h2>ステップ2: 育成アクション</h2>
+        <button onclick="testAction('kifu')">棋譜並べ</button>
+        <button onclick="testAction('tsume_shogi')">詰将棋</button>
+        <button onclick="testAction('rest')">休憩</button>
+        
+        <h2>ステップ3: 能力値取得</h2>
+        <button onclick="testGetStats()">能力値を取得</button>
+        
+        <h2>ログ</h2>
+        <button onclick="clearLog()">ログをクリア</button>
+        <div id="log" class="log"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let sessionId = null;
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const entry = document.createElement('div');
+            const timestamp = new Date().toLocaleTimeString();
+            entry.innerHTML = `[${timestamp}] ${type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️'} ${message}`;
+            logDiv.insertBefore(entry, logDiv.firstChild);
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+
+        async function testStartGame() {
+            const name = document.getElementById('test-name').value || 'テスト棋士';
+            log(`ゲーム開始をリクエスト: ${name}`);
+            
+            try {
+                const response = await fetch(`${API_BASE}/start`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name: name })
+                });
+                
+                log(`レスポンスステータス: ${response.status}`);
+                const data = await response.json();
+                log(`レスポンスデータ: ${JSON.stringify(data, null, 2)}`);
+                
+                if (data.success) {
+                    sessionId = data.session_id;
+                    log(`✅ ゲーム開始成功！セッションID: ${sessionId}`, 'success');
+                } else {
+                    log(`❌ ゲーム開始失敗: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ エラー: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAction(action) {
+            if (!sessionId) {
+                log('❌ セッションIDが設定されていません。先にゲームを開始してください。', 'error');
+                return;
+            }
+            
+            log(`育成アクションをリクエスト: ${action}`);
+            
+            try {
+                const response = await fetch(`${API_BASE}/train`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        action: action
+                    })
+                });
+                
+                log(`レスポンスステータス: ${response.status}`);
+                const data = await response.json();
+                log(`レスポンスデータ: ${JSON.stringify(data, null, 2)}`);
+                
+                if (data.success) {
+                    log(`✅ アクション成功: ${data.message}`, 'success');
+                } else {
+                    log(`❌ アクション失敗: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ エラー: ${error.message}`, 'error');
+            }
+        }
+
+        async function testGetStats() {
+            if (!sessionId) {
+                log('❌ セッションIDが設定されていません。先にゲームを開始してください。', 'error');
+                return;
+            }
+            
+            log('能力値を取得中...');
+            
+            try {
+                const response = await fetch(`${API_BASE}/stats?session_id=${sessionId}`);
+                log(`レスポンスステータス: ${response.status}`);
+                const data = await response.json();
+                log(`レスポンスデータ: ${JSON.stringify(data, null, 2)}`);
+                
+                if (data.success) {
+                    log(`✅ 能力値取得成功`, 'success');
+                } else {
+                    log(`❌ 能力値取得失敗: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ エラー: ${error.message}`, 'error');
+            }
+        }
+
+        log('テストページ読み込み完了。まずゲームを開始してください。');
+    </script>
+</body>
+</html>
+
