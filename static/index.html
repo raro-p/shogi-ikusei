@@ -12,8 +12,27 @@
             <h1>⚔️ 将棋プレイヤー育成ゲーム ⚔️</h1>
         </header>
 
-        <!-- スタート画面 -->
-        <div id="start-screen" class="screen active">
+        <!-- モード選択画面 -->
+        <div id="mode-select-screen" class="screen active">
+            <div class="mode-select-content">
+                <h2>ゲームモードを選択</h2>
+                <div class="mode-cards">
+                    <div class="mode-card" onclick="selectMode('training')">
+                        <h3>📚 育成モード</h3>
+                        <p>30ターンで棋士を育成するモード</p>
+                        <p class="mode-desc">能力値を上げて最高の棋士を目指そう！</p>
+                    </div>
+                    <div class="mode-card" onclick="selectMode('pro')">
+                        <h3>🏆 プロモード</h3>
+                        <p>11歳からプロ入りを目指すストーリーモード</p>
+                        <p class="mode-desc">奨励会入会からプロ入りまでの道のりを体験！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 育成モード：スタート画面 -->
+        <div id="start-screen" class="screen">
             <div class="start-content">
                 <h2>新しい棋士を育成しよう！</h2>
                 <div class="input-group">
@@ -21,12 +40,72 @@
                     <input type="text" id="player-name" placeholder="新人棋士" maxlength="20">
                 </div>
                 <button class="btn btn-primary" onclick="startGame()">育成開始</button>
+                <button class="btn btn-secondary" onclick="showModeSelect()" style="margin-top: 10px;">モード選択に戻る</button>
             </div>
             
             <!-- 棋士履歴 -->
             <div class="history-section">
                 <h2>🏆 育成した棋士の履歴</h2>
                 <div id="player-history" class="history-container"></div>
+            </div>
+        </div>
+
+        <!-- プロモード：初期設定画面 -->
+        <div id="pro-setup-screen" class="screen">
+            <div class="pro-setup-content">
+                <h2>プロモード：主人公の設定</h2>
+                <div class="input-group">
+                    <label for="pro-player-name">主人公の名前:</label>
+                    <input type="text" id="pro-player-name" placeholder="新人棋士" maxlength="20">
+                </div>
+                
+                <div class="setup-section">
+                    <h3>戦法タイプを選択</h3>
+                    <div class="strategy-select">
+                        <label class="strategy-option">
+                            <input type="radio" name="strategy" value="振り飛車党" checked>
+                            <span class="strategy-badge strategy-振り飛車党">振り飛車党</span>
+                        </label>
+                        <label class="strategy-option">
+                            <input type="radio" name="strategy" value="居飛車党">
+                            <span class="strategy-badge strategy-居飛車党">居飛車党</span>
+                        </label>
+                        <label class="strategy-option">
+                            <input type="radio" name="strategy" value="オールラウンダー">
+                            <span class="strategy-badge strategy-オールラウンダー">オールラウンダー</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setup-section">
+                    <h3>ボーナス能力値を2つ選択（初期値に+10〜15）</h3>
+                    <div class="bonus-stats-select">
+                        <label class="bonus-stat-option">
+                            <input type="checkbox" name="bonus-stat" value="joseki_power">
+                            <span>序盤力</span>
+                        </label>
+                        <label class="bonus-stat-option">
+                            <input type="checkbox" name="bonus-stat" value="chuban_power">
+                            <span>中盤力</span>
+                        </label>
+                        <label class="bonus-stat-option">
+                            <input type="checkbox" name="bonus-stat" value="shuban_power">
+                            <span>終盤力</span>
+                        </label>
+                        <label class="bonus-stat-option">
+                            <input type="checkbox" name="bonus-stat" value="clutch">
+                            <span>勝負強さ</span>
+                        </label>
+                        <label class="bonus-stat-option">
+                            <input type="checkbox" name="bonus-stat" value="tsume">
+                            <span>詰め</span>
+                        </label>
+                    </div>
+                    <p class="hint">※ 2つ選択してください</p>
+                </div>
+                
+                <button class="btn btn-primary" onclick="startProGame()">プロモード開始</button>
+                <button class="btn btn-secondary" onclick="showModeSelect()" style="margin-top: 10px;">モード選択に戻る</button>
             </div>
         </div>
 
@@ -187,6 +266,183 @@
                     <!-- メッセージエリア -->
                     <div id="message-area" class="message-area"></div>
                 </div>
+            </div>
+        </div>
+
+        <!-- プロモード：ゲーム画面 -->
+        <div id="pro-game-screen" class="screen">
+            <div class="game-layout">
+                <!-- 左カラム：プレイヤー情報と能力値 -->
+                <div class="left-column">
+                    <!-- プレイヤー情報 -->
+                    <div class="player-info">
+                        <div class="player-name-header">
+                            <h2 id="pro-player-name-display">新人棋士</h2>
+                            <span id="pro-strategy-badge" class="strategy-badge">振り飛車党</span>
+                        </div>
+                        <div class="turn-info">
+                            <span id="pro-age-season-display">11歳 春</span>
+                            <span id="pro-mode-display" class="mode-badge">アマチュア時代</span>
+                        </div>
+                        <div id="pro-rank-display" class="rank-display">
+                            <span>級位・段位: <strong id="pro-rank">-</strong></span>
+                        </div>
+                        <div class="stamina-bar">
+                            <div class="stamina-label">
+                                <span>スタミナ</span>
+                                <span id="pro-stamina-value">100/100</span>
+                            </div>
+                            <div class="stamina-progress">
+                                <div id="pro-stamina-fill" class="stamina-fill" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 能力値表示 -->
+                    <div class="stats-panel">
+                        <h3>能力値</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-header">
+                                    <span class="stat-name">序盤力</span>
+                                    <span id="pro-joseki-rank" class="rank-badge">G</span>
+                                </div>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar">
+                                        <div id="pro-joseki-fill" class="stat-fill" style="width: 5%"></div>
+                                    </div>
+                                    <span id="pro-joseki-value" class="stat-value">5</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-item">
+                                <div class="stat-header">
+                                    <span class="stat-name">中盤力</span>
+                                    <span id="pro-chuban-rank" class="rank-badge">G</span>
+                                </div>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar">
+                                        <div id="pro-chuban-fill" class="stat-fill" style="width: 5%"></div>
+                                    </div>
+                                    <span id="pro-chuban-value" class="stat-value">5</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-item">
+                                <div class="stat-header">
+                                    <span class="stat-name">終盤力</span>
+                                    <span id="pro-shuban-rank" class="rank-badge">G</span>
+                                </div>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar">
+                                        <div id="pro-shuban-fill" class="stat-fill" style="width: 5%"></div>
+                                    </div>
+                                    <span id="pro-shuban-value" class="stat-value">5</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-item">
+                                <div class="stat-header">
+                                    <span class="stat-name">勝負強さ</span>
+                                    <span id="pro-clutch-rank" class="rank-badge">G</span>
+                                </div>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar">
+                                        <div id="pro-clutch-fill" class="stat-fill" style="width: 5%"></div>
+                                    </div>
+                                    <span id="pro-clutch-value" class="stat-value">5</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-item">
+                                <div class="stat-header">
+                                    <span class="stat-name">詰め</span>
+                                    <span id="pro-tsume-rank" class="rank-badge">G</span>
+                                </div>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar">
+                                        <div id="pro-tsume-fill" class="stat-fill" style="width: 5%"></div>
+                                    </div>
+                                    <span id="pro-tsume-value" class="stat-value">5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右カラム：アクションメニューとメッセージ -->
+                <div class="right-column">
+                    <!-- アクションボタン -->
+                    <div class="actions-panel">
+                        <h3>育成メニュー</h3>
+                        <div class="actions-grid">
+                            <button class="btn action-btn" onclick="performProAction('kifu')">
+                                <div class="action-title">📖 棋譜並べ</div>
+                                <div class="action-desc">中盤力を大きく、序盤力・終盤力を鍛える</div>
+                                <div class="action-cost">スタミナ: -15</div>
+                            </button>
+
+                            <button class="btn action-btn" onclick="performProAction('tsume_shogi')">
+                                <div class="action-title">🧩 詰将棋</div>
+                                <div class="action-desc">詰め・終盤力を鍛える</div>
+                                <div class="action-cost">スタミナ: -20</div>
+                            </button>
+
+                            <button class="btn action-btn" onclick="performProAction('hisshi')">
+                                <div class="action-title">🎯 必死問題</div>
+                                <div class="action-desc">終盤力を大きく、詰めを少し鍛える</div>
+                                <div class="action-cost">スタミナ: -20</div>
+                            </button>
+
+                            <button class="btn action-btn" onclick="performProAction('software_study')">
+                                <div class="action-title">💻 ソフト研究</div>
+                                <div class="action-desc">序盤力を大きく、中盤力を鍛える</div>
+                                <div class="action-cost">スタミナ: -25</div>
+                            </button>
+
+                            <button class="btn action-btn" onclick="performProAction('study_group')">
+                                <div class="action-title">👥 研究会</div>
+                                <div class="action-desc">序盤力・中盤力・終盤力をバランス良く鍛える</div>
+                                <div class="action-cost">スタミナ: -20</div>
+                            </button>
+
+                            <button class="btn action-btn" onclick="performProAction('tournament')">
+                                <div class="action-title">🏆 大会</div>
+                                <div class="action-desc">勝負強さと全能力を鍛える</div>
+                                <div class="action-cost">スタミナ: -30</div>
+                            </button>
+
+                            <button class="btn action-btn btn-meditation" onclick="performProAction('meditation')">
+                                <div class="action-title">🧘 瞑想</div>
+                                <div class="action-desc">勝負強さを鍛え、スタミナを少し回復</div>
+                                <div class="action-cost">スタミナ: +20</div>
+                            </button>
+
+                            <button class="btn action-btn btn-rest" onclick="performProAction('rest')">
+                                <div class="action-title">😴 休憩</div>
+                                <div class="action-desc">スタミナを大きく回復する</div>
+                                <div class="action-cost">スタミナ: +40</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- メッセージエリア -->
+                    <div id="pro-message-area" class="message-area"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- プロモード：結果画面 -->
+        <div id="pro-result-screen" class="screen">
+            <div class="result-content">
+                <h2 id="pro-result-title">結果</h2>
+                <div class="final-name-header">
+                    <h3 id="pro-final-player-name">新人棋士</h3>
+                    <span id="pro-final-strategy-badge" class="strategy-badge">振り飛車党</span>
+                </div>
+                <div id="pro-result-message" class="result-message"></div>
+                <div id="pro-final-stats" class="final-stats-grid"></div>
+                <button class="btn btn-primary" onclick="location.reload()">タイトルに戻る</button>
             </div>
         </div>
 

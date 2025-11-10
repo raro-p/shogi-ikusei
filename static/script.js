@@ -400,5 +400,314 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // 履歴を表示
     displayPlayerHistory();
+    
+    // プロモード：ボーナス能力値のチェックボックス制限
+    const bonusCheckboxes = document.querySelectorAll('input[name="bonus-stat"]');
+    bonusCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const checked = document.querySelectorAll('input[name="bonus-stat"]:checked');
+            if (checked.length > 2) {
+                this.checked = false;
+                alert('ボーナス能力値は2つまで選択できます');
+            }
+        });
+    });
 });
+
+// ========== プロモード用関数 ==========
+
+let proSessionId = null;
+let proCurrentStats = null;
+
+// モード選択
+function selectMode(mode) {
+    if (mode === 'training') {
+        showScreen('start-screen');
+    } else if (mode === 'pro') {
+        showScreen('pro-setup-screen');
+    }
+}
+
+function showModeSelect() {
+    showScreen('mode-select-screen');
+}
+
+// プロモード開始
+async function startProGame() {
+    const playerName = document.getElementById('pro-player-name').value || '新人棋士';
+    const strategyType = document.querySelector('input[name="strategy"]:checked').value;
+    const bonusStats = Array.from(document.querySelectorAll('input[name="bonus-stat"]:checked')).map(cb => cb.value);
+    
+    if (bonusStats.length !== 2) {
+        alert('ボーナス能力値を2つ選択してください');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/pro/start`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                name: playerName,
+                strategy_type: strategyType,
+                bonus_stats: bonusStats
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            proSessionId = data.session_id;
+            proCurrentStats = data.stats;
+            showScreen('pro-game-screen');
+            updateProUI(data.stats);
+            showProMessage('プロモードを開始しました！11歳の春から始まります。', 'success');
+        } else {
+            alert('ゲームの開始に失敗しました: ' + (data.message || '不明なエラー'));
+        }
+    } catch (error) {
+        console.error('Error starting pro game:', error);
+        alert('ゲームの開始に失敗しました。サーバーが起動しているか確認してください。\n\nエラー: ' + error.message);
+    }
+}
+
+// プロモードアクション実行
+async function performProAction(action) {
+    if (!proSessionId) {
+        showProMessage('⚠️ セッションが見つかりません。ページを再読み込みしてください。', 'error');
+        return;
+    }
+    
+    const actionButtons = document.querySelectorAll('#pro-game-screen .action-btn');
+    actionButtons.forEach(btn => btn.disabled = true);
+    
+    try {
+        const response = await fetch(`${API_BASE}/pro/train`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                session_id: proSessionId,
+                action: action
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            proCurrentStats = data.current_stats;
+            updateProUI(data.current_stats);
+            
+            let resultMessage = data.message;
+            if (data.results && data.results.length > 0) {
+                resultMessage += '<br>' + data.results.join(', ');
+            }
+            
+            showProMessage(resultMessage, 'success');
+            
+            // イベントが発生した場合
+            if (data.event) {
+                setTimeout(() => {
+                    showProEventMessage(data.event);
+                    updateProUI(data.current_stats);
+                }, 600);
+            }
+            
+            // ゲームオーバーまたはクリアチェック
+            if (data.current_stats.game_over || data.current_stats.cleared) {
+                setTimeout(() => showProResultScreen(), 1500);
+            }
+        } else {
+            showProMessage(data.message || 'エラーが発生しました', 'error');
+        }
+    } catch (error) {
+        console.error('Error performing pro action:', error);
+        showProMessage('❌ アクションの実行に失敗しました: ' + error.message, 'error');
+    } finally {
+        actionButtons.forEach(btn => btn.disabled = false);
+    }
+}
+
+// プロモードUI更新
+function updateProUI(stats) {
+    // プレイヤー名
+    document.getElementById('pro-player-name-display').textContent = stats.name;
+    
+    // 戦法バッジ
+    const strategyBadge = document.getElementById('pro-strategy-badge');
+    strategyBadge.textContent = stats.strategy_type;
+    strategyBadge.className = 'strategy-badge strategy-' + stats.strategy_type;
+    
+    // 年齢・季節
+    document.getElementById('pro-age-season-display').textContent = stats.age_season_display;
+    
+    // モード表示
+    const modeDisplay = document.getElementById('pro-mode-display');
+    if (stats.mode === 'amateur') {
+        modeDisplay.textContent = 'アマチュア時代';
+        modeDisplay.className = 'mode-badge mode-amateur';
+    } else if (stats.mode === 'shoreikai') {
+        modeDisplay.textContent = '奨励会時代';
+        modeDisplay.className = 'mode-badge mode-shoreikai';
+    } else if (stats.mode === 'sandan') {
+        modeDisplay.textContent = '三段時代';
+        modeDisplay.className = 'mode-badge mode-sandan';
+    }
+    
+    // 級位・段位
+    if (stats.shoreikai_entry) {
+        document.getElementById('pro-rank').textContent = stats.rank;
+        document.getElementById('pro-rank-display').style.display = 'block';
+    } else {
+        document.getElementById('pro-rank-display').style.display = 'none';
+    }
+    
+    // スタミナ
+    const staminaPercent = (stats.stamina / stats.max_stamina) * 100;
+    const staminaFill = document.getElementById('pro-stamina-fill');
+    staminaFill.style.width = staminaPercent + '%';
+    document.getElementById('pro-stamina-value').textContent = `${stats.stamina}/${stats.max_stamina}`;
+    
+    staminaFill.className = 'stamina-fill';
+    if (staminaPercent <= 20) {
+        staminaFill.classList.add('critical');
+    } else if (staminaPercent <= 50) {
+        staminaFill.classList.add('low');
+    }
+    
+    // 能力値更新
+    const statMap = {
+        'joseki_power': 'joseki',
+        'chuban_power': 'chuban',
+        'shuban_power': 'shuban',
+        'clutch': 'clutch',
+        'tsume': 'tsume'
+    };
+    
+    for (const [key, prefix] of Object.entries(statMap)) {
+        const stat = stats.stats[key];
+        const percent = (stat.value / 100) * 100;
+        
+        document.getElementById(`pro-${prefix}-fill`).style.width = percent + '%';
+        document.getElementById(`pro-${prefix}-value`).textContent = stat.value;
+        
+        const rankBadge = document.getElementById(`pro-${prefix}-rank`);
+        rankBadge.textContent = stat.rank;
+        rankBadge.className = 'rank-badge rank-' + stat.rank;
+    }
+    
+    // ボタンの有効/無効
+    const actionButtons = document.querySelectorAll('#pro-game-screen .action-btn');
+    actionButtons.forEach(btn => {
+        btn.disabled = stats.game_over || stats.cleared;
+    });
+}
+
+// プロモードメッセージ表示
+function showProMessage(message, type = 'info') {
+    const messageArea = document.getElementById('pro-message-area');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${type}`;
+    messageDiv.innerHTML = message;
+    
+    messageArea.insertBefore(messageDiv, messageArea.firstChild);
+    
+    while (messageArea.children.length > 5) {
+        messageArea.removeChild(messageArea.lastChild);
+    }
+}
+
+// プロモードイベントメッセージ表示
+function showProEventMessage(event) {
+    const messageArea = document.getElementById('pro-message-area');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message event-message';
+    
+    let effectsHtml = '';
+    if (event.effects && event.effects.length > 0) {
+        effectsHtml = '<div class="event-effects">' + event.effects.join(', ') + '</div>';
+    }
+    
+    messageDiv.innerHTML = `
+        <div class="event-title">✨ ${event.name}</div>
+        <div class="event-content">${event.message}</div>
+        ${effectsHtml}
+    `;
+    
+    messageArea.insertBefore(messageDiv, messageArea.firstChild);
+    messageDiv.style.animation = 'eventPulse 0.5s ease';
+    
+    while (messageArea.children.length > 5) {
+        messageArea.removeChild(messageArea.lastChild);
+    }
+}
+
+// プロモード結果画面表示
+async function showProResultScreen() {
+    if (!proSessionId) return;
+    
+    try {
+        const response = await fetch(`${API_BASE}/pro/stats?session_id=${proSessionId}`);
+        const data = await response.json();
+        
+        if (data.success) {
+            const stats = data.stats;
+            
+            document.getElementById('pro-final-player-name').textContent = stats.name;
+            
+            const finalStrategyBadge = document.getElementById('pro-final-strategy-badge');
+            finalStrategyBadge.textContent = stats.strategy_type;
+            finalStrategyBadge.className = 'strategy-badge strategy-' + stats.strategy_type;
+            
+            const resultTitle = document.getElementById('pro-result-title');
+            const resultMessage = document.getElementById('pro-result-message');
+            
+            if (stats.cleared) {
+                resultTitle.textContent = '🏆 プロ入り達成！';
+                resultMessage.innerHTML = `
+                    <p>おめでとうございます！${stats.name}はプロ棋士になりました！</p>
+                    <p>最終年齢: ${stats.age}歳 ${stats.season}</p>
+                    <p>最終級位・段位: ${stats.rank}</p>
+                `;
+            } else if (stats.game_over) {
+                resultTitle.textContent = '💔 ゲームオーバー';
+                resultMessage.innerHTML = `
+                    <p>${stats.game_over_reason || 'ゲームオーバー'}</p>
+                    <p>最終年齢: ${stats.age}歳 ${stats.season}</p>
+                    <p>最終級位・段位: ${stats.rank || '-'}</p>
+                `;
+            }
+            
+            // 最終能力値
+            const finalStatsGrid = document.getElementById('pro-final-stats');
+            finalStatsGrid.innerHTML = '';
+            
+            const statLabels = {
+                'joseki_power': '序盤力',
+                'chuban_power': '中盤力',
+                'shuban_power': '終盤力',
+                'clutch': '勝負強さ',
+                'tsume': '詰め'
+            };
+            
+            for (const [key, label] of Object.entries(statLabels)) {
+                const stat = stats.stats[key];
+                const statDiv = document.createElement('div');
+                statDiv.className = 'final-stat-item';
+                statDiv.innerHTML = `
+                    <strong>${label}</strong>
+                    <div>${stat.rank} (${stat.value})</div>
+                `;
+                finalStatsGrid.appendChild(statDiv);
+            }
+            
+            showScreen('pro-result-screen');
+        }
+    } catch (error) {
+        console.error('Error showing pro result screen:', error);
+    }
+}
 

@@ -94,59 +94,59 @@ class ShogiPlayer:
                 'name': '棋譜並べ',
                 'stamina_cost': 15,
                 'effects': {
-                    'joseki_power': (2, 4),
-                    'chuban_power': (5, 7),
-                    'shuban_power': (2, 3)
+                    'joseki_power': (1, 2),
+                    'chuban_power': (2, 3),
+                    'shuban_power': (1, 2)
                 }
             },
             'tsume_shogi': {
                 'name': '詰将棋',
                 'stamina_cost': 20,
                 'effects': {
-                    'tsume': (7, 10),
-                    'shuban_power': (3, 5)
+                    'tsume': (3, 5),
+                    'shuban_power': (1, 2)
                 }
             },
             'hisshi': {
                 'name': '必死問題',
                 'stamina_cost': 20,
                 'effects': {
-                    'shuban_power': (7, 10),
-                    'tsume': (2, 4)
+                    'shuban_power': (3, 5),
+                    'tsume': (1, 2)
                 }
             },
             'software_study': {
                 'name': 'ソフト研究',
                 'stamina_cost': 25,
                 'effects': {
-                    'joseki_power': (6, 9),
-                    'chuban_power': (3, 5)
+                    'joseki_power': (3, 4),
+                    'chuban_power': (1, 2)
                 }
             },
             'study_group': {
                 'name': '研究会',
                 'stamina_cost': 20,
                 'effects': {
-                    'joseki_power': (3, 5),
-                    'chuban_power': (3, 5),
-                    'shuban_power': (3, 5)
+                    'joseki_power': (1, 2),
+                    'chuban_power': (1, 2),
+                    'shuban_power': (1, 2)
                 }
             },
             'tournament': {
                 'name': '大会',
                 'stamina_cost': 30,
                 'effects': {
-                    'clutch': (7, 11),
-                    'joseki_power': (2, 4),
-                    'chuban_power': (2, 4),
-                    'shuban_power': (2, 4)
+                    'clutch': (3, 5),
+                    'joseki_power': (1, 2),
+                    'chuban_power': (1, 2),
+                    'shuban_power': (1, 2)
                 }
             },
             'meditation': {
                 'name': '瞑想',
                 'stamina_cost': -20,
                 'effects': {
-                    'clutch': (3, 5)
+                    'clutch': (1, 2)
                 }
             },
             'rest': {
